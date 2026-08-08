@@ -40,6 +40,15 @@ interface Transaction {
   merchant_name: string | null
 }
 
+interface Redemption {
+  redeemed_at: string
+  amount_redeemed: number | string
+  merchant_name: string
+  plan_name: string
+  plan_service_name: string | null
+  performer_name: string | null
+}
+
 interface CustomerDetail {
   customer: {
     id: string
@@ -52,6 +61,7 @@ interface CustomerDetail {
   }
   subscriptions: Subscription[]
   transactions: Transaction[]
+  redemptions: Redemption[]
 }
 
 function formatDate(value: string) {
@@ -73,7 +83,7 @@ export default async function CustomerDetailPage({
   if (!UUID_RE.test(id)) notFound()
 
   const detail = await api.get<CustomerDetail>(`/admin/customers/${id}`)
-  const { customer, subscriptions, transactions } = detail
+  const { customer, subscriptions, transactions, redemptions } = detail
   const synced = customer.paymongo_customer_id !== null
   const isDev = process.env.NODE_ENV === 'development'
 
@@ -200,6 +210,42 @@ export default async function CustomerDetailPage({
                     <TableCell>
                       <StatusBadge status={tx.status} type="transaction" />
                     </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Redemptions</CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          {redemptions.length === 0 ? (
+            <p className="text-center text-zinc-400 py-8 text-sm">No redemptions yet</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Merchant</TableHead>
+                  <TableHead>Plan</TableHead>
+                  <TableHead>Plan Service</TableHead>
+                  <TableHead>Staff</TableHead>
+                  <TableHead>Amount</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {redemptions.map((redemption, index) => (
+                  <TableRow key={index}>
+                    <TableCell className="text-zinc-500 text-sm">{formatDate(redemption.redeemed_at)}</TableCell>
+                    <TableCell className="font-medium">{redemption.merchant_name}</TableCell>
+                    <TableCell className="text-sm">{redemption.plan_name}</TableCell>
+                    <TableCell className="text-zinc-500 text-sm">{redemption.plan_service_name ?? '—'}</TableCell>
+                    <TableCell className="text-zinc-500 text-sm">{redemption.performer_name ?? '—'}</TableCell>
+                    <TableCell className="text-sm">{redemption.amount_redeemed}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
