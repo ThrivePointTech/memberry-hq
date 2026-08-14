@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Playwright e2e tests are not React code; the React-specific rules
+    // above misfire on Playwright's fixture `use()` callback.
+    "e2e/**",
   ]),
 ]);
 
