@@ -24,6 +24,8 @@ const STATUS_OPTIONS: { value: string; label: string }[] = [
   { value: 'pending', label: 'Pending' },
 ]
 
+export const VALID_STATUSES = STATUS_OPTIONS.map((opt) => opt.value).filter(Boolean)
+
 interface Customer {
   id: string
   name: string
@@ -136,7 +138,11 @@ export function CustomersTable({ customers, activeStatus }: CustomersTableProps)
             {filtered.length === 0 && (
               <TableRow>
                 <TableCell colSpan={5} className="text-center text-zinc-400 py-8">
-                  {query.trim() ? `No customers matching "${query}"` : 'No customers yet'}
+                  {query.trim()
+                    ? `No customers matching "${query}"`
+                    : activeStatus
+                      ? 'No customers match this filter'
+                      : 'No customers yet'}
                 </TableCell>
               </TableRow>
             )}
