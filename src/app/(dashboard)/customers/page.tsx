@@ -10,13 +10,19 @@ interface Customer {
   created_at: string
 }
 
-export default async function CustomersPage() {
-  const customers = await api.get<Customer[]>('/admin/customers')
+export default async function CustomersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string }>
+}) {
+  const { status } = await searchParams
+  const query = status ? `?status=${encodeURIComponent(status)}` : ''
+  const customers = await api.get<Customer[]>(`/admin/customers${query}`)
 
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-semibold">Customers</h1>
-      <CustomersTable customers={customers} />
+      <CustomersTable customers={customers} activeStatus={status ?? ''} />
     </div>
   )
 }
