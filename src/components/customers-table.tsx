@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
@@ -14,6 +15,17 @@ import {
   TableRow,
 } from '@/components/ui/table'
 
+const STATUS_OPTIONS: { value: string; label: string }[] = [
+  { value: '', label: 'All statuses' },
+  { value: 'active', label: 'Active' },
+  { value: 'past_due', label: 'Past Due' },
+  { value: 'cancelled', label: 'Cancelled' },
+  { value: 'expired', label: 'Expired' },
+  { value: 'pending', label: 'Pending' },
+]
+
+export const VALID_STATUSES = STATUS_OPTIONS.map((opt) => opt.value).filter(Boolean)
+
 interface Customer {
   id: string
   name: string
@@ -25,6 +37,7 @@ interface Customer {
 
 interface CustomersTableProps {
   customers: Customer[]
+  activeStatus: string
 }
 
 export function PaymongoSyncBadge({ synced }: { synced: boolean }) {
@@ -41,8 +54,9 @@ export function PaymongoSyncBadge({ synced }: { synced: boolean }) {
   )
 }
 
-export function CustomersTable({ customers }: CustomersTableProps) {
+export function CustomersTable({ customers, activeStatus }: CustomersTableProps) {
   const [query, setQuery] = useState('')
+  const router = useRouter()
 
   const filtered = query.trim()
     ? customers.filter((c) => {
@@ -55,6 +69,10 @@ export function CustomersTable({ customers }: CustomersTableProps) {
       })
     : customers
 
+  function handleStatusChange(value: string) {
+    router.push(value ? `/customers?status=${encodeURIComponent(value)}` : '/customers')
+  }
+
   return (
     <Card>
       <CardHeader className="pb-2">
@@ -62,12 +80,25 @@ export function CustomersTable({ customers }: CustomersTableProps) {
           <CardTitle className="text-base">
             All Customers ({filtered.length}{filtered.length !== customers.length ? ` of ${customers.length}` : ''})
           </CardTitle>
-          <Input
-            className="max-w-xs"
-            placeholder="Search customers…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
+          <div className="flex items-center gap-2">
+            <select
+              className="h-9 rounded-md border border-zinc-200 bg-transparent px-3 text-sm dark:border-zinc-800"
+              value={activeStatus}
+              onChange={(e) => handleStatusChange(e.target.value)}
+            >
+              {STATUS_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+            <Input
+              className="max-w-xs"
+              placeholder="Search customers…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
         </div>
       </CardHeader>
       <CardContent className="p-0">
@@ -107,7 +138,11 @@ export function CustomersTable({ customers }: CustomersTableProps) {
             {filtered.length === 0 && (
               <TableRow>
                 <TableCell colSpan={5} className="text-center text-zinc-400 py-8">
-                  {query.trim() ? `No customers matching "${query}"` : 'No customers yet'}
+                  {query.trim()
+                    ? `No customers matching "${query}"`
+                    : activeStatus
+                      ? 'No customers match this filter'
+                      : 'No customers yet'}
                 </TableCell>
               </TableRow>
             )}

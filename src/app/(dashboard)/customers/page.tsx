@@ -1,5 +1,5 @@
 import { api } from '@/lib/api'
-import { CustomersTable } from '@/components/customers-table'
+import { CustomersTable, VALID_STATUSES } from '@/components/customers-table'
 
 interface Customer {
   id: string
@@ -10,13 +10,20 @@ interface Customer {
   created_at: string
 }
 
-export default async function CustomersPage() {
-  const customers = await api.get<Customer[]>('/admin/customers')
+export default async function CustomersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string }>
+}) {
+  const { status } = await searchParams
+  const activeStatus = status && VALID_STATUSES.includes(status) ? status : ''
+  const query = activeStatus ? `?status=${encodeURIComponent(activeStatus)}` : ''
+  const customers = await api.get<Customer[]>(`/admin/customers${query}`)
 
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-semibold">Customers</h1>
-      <CustomersTable customers={customers} />
+      <CustomersTable customers={customers} activeStatus={activeStatus} />
     </div>
   )
 }
