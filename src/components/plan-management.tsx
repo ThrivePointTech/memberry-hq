@@ -68,6 +68,7 @@ interface Plan {
 interface PlanManagementProps {
   plans: Plan[]
   merchantId: string
+  merchantName: string
 }
 
 interface PlanFormState {
@@ -102,7 +103,7 @@ function planToForm(plan: Plan): PlanFormState {
   }
 }
 
-export function PlanManagement({ plans, merchantId }: PlanManagementProps) {
+export function PlanManagement({ plans, merchantId, merchantName }: PlanManagementProps) {
   const router = useRouter()
   const [createOpen, setCreateOpen] = useState(false)
   const [editTarget, setEditTarget] = useState<Plan | null>(null)
@@ -354,6 +355,7 @@ export function PlanManagement({ plans, merchantId }: PlanManagementProps) {
                 url={encodePlanQr(merchantId, plan.id, plan.name)}
                 filename={`${plan.name.toLowerCase().replace(/\s+/g, '-')}-plan.png`}
                 logoSrc="/assets/logo.png"
+                shopName={merchantName}
               />
             ))}
           </div>

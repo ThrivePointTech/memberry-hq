@@ -94,6 +94,7 @@ export function QrExportClient({ merchants }: QrExportClientProps) {
               url={`https://getmemberry.com/shop/${selectedMerchant.id}`}
               filename={`${selectedMerchant.name.toLowerCase().replace(/\s+/g, '-')}-store.png`}
               logoSrc="/assets/logo.png"
+              shopName={selectedMerchant.name}
             />
 
             {loadingPlans && (
@@ -110,6 +111,7 @@ export function QrExportClient({ merchants }: QrExportClientProps) {
                 url={encodePlanQr(selectedMerchant.id, plan.id, plan.name)}
                 filename={`${plan.name.toLowerCase().replace(/\s+/g, '-')}-plan.png`}
                 logoSrc="/assets/logo.png"
+                shopName={selectedMerchant.name}
               />
             ))}
 
