@@ -190,7 +190,7 @@ export default async function MerchantDetailPage({
 				</Link>
 			</div>
 
-			<PlanManagement plans={plans} merchantId={merchant.id} />
+			<PlanManagement plans={plans} merchantId={merchant.id} merchantName={merchant.name} />
 
 			<StaffList staff={staff} invites={staffInvites} />
 
@@ -202,6 +202,7 @@ export default async function MerchantDetailPage({
 					url={`https://subscriber.getmemberry.com/shop/${merchant.id}`}
 					filename={`${merchant.name.toLowerCase().replace(/\s+/g, "-")}-store.png`}
 					logoSrc="/assets/logo.png"
+					shopName={merchant.name}
 				/>
 			</div>
 
